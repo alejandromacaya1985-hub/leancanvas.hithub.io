@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <script src="https://cdn.botpress.cloud/webchat/v3.6/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/06/12/00/20260612005656-HD88L9MG.js" defer></script>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lienzo Lean Canvas Interactivo con Evaluación - EPT</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --box-bg: #ffffff;
+            --border-color: #cbd5e1;
+            --text-color: #1e293b;
+            --accent-color: #0284c7;
+            --postit-bg: #fef08a;
+            
+            /* Colores de evaluación */
+            --color-c: #fca5a5; /* Inicio */
+            --color-b: #fed7aa; /* Proceso */
+            --color-a: #bbf7d0; /* Logrado */
+            --color-ad: #93c5fd; /* Destacado */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent-color);
+            font-size: 2rem;
+        }
+
+        header p {
+            color: #64748b;
+            margin: 5px 0 0 0;
+        }
+
+        /* Estructura del Lienzo */
+        .canvas-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(3, auto);
+            gap: 14px;
+            max-width: 1400px;
+            margin: 0 auto 30px auto;
+        }
+
+        .block {
+            background: var(--box-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 250px;
+            position: relative;
+            transition: border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .block:hover {
+            border-color: var(--accent-color);
+        }
+
+        .block h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.95rem;
+            color: #0f172a;
+        }
+
+        .block-desc {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        /* Posicionamiento oficial Lean Canvas */
+        .problema { grid-column: 1; grid-row: 1 / 3; }
+        .solucion { grid-column: 2; grid-row: 1; }
+        .propuesta { grid-column: 3; grid-row: 1 / 3; }
+        .ventaja { grid-column: 4; grid-row: 1; }
+        .segmento { grid-column: 5; grid-row: 1 / 3; }
+        .metricas { grid-column: 2; grid-row: 2; }
+        .canales { grid-column: 4; grid-row: 2; }
+        .costos { grid-column: 1 / 3; grid-row: 3; min-height: 160px; }
+        .ingresos { grid-column: 3 / 6; grid-row: 3; min-height: 160px; }
+
+        /* Contenedor de Notas */
+        .notes-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 45px;
+        }
+
+        .post-it {
+            background-color: var(--postit-bg);
+            padding: 8px 24px 8px 8px;
+            border-radius: 5px;
+            box-shadow: 1px 2px 4px rgba(0,0,0,0.08);
+            font-size: 0.85rem;
+            position: relative;
+            word-break: break-word;
+        }
+
+        .post-it .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sección de Evaluación por Bloque */
+        .eval-block {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+        }
+
+        .eval-select {
+            padding: 3px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid #94a3b8;
+            background-color: #f8fafc;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Panel de Evaluación General */
+        .evaluation-panel {
+            max-width: 1400px;
+            margin: 0 auto 40px auto;
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .evaluation-panel h2 {
+            margin-top: 0;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            font-size: 1.4rem;
+        }
+
+        .eval-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .eval-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .eval-group label {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .eval-group input[type="text"], .eval-group textarea {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .score-box {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .score-box .score-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .score-box .score-value {
+            font-size: 2.5rem;
+            font-weight: dotted;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        .btn-calc {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-calc:hover { background-color: #059669; }
+
+        /* Responsivo */
+        @media (max-width: 1024px) {
+            .canvas-container { display: flex; flex-direction: column; }
+            .eval-grid { grid-template-columns: 1fr; }
+            .block { min-height: auto; padding-bottom: 55px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Lienzo Lean Canvas Interactivo</h1>
+        <p>Área de Educación para el Trabajo (EPT) - Formulación y Evaluación de Proyectos</p>
+    </header>
+
+    <div class="canvas-container">
+        
+        <!-- 1. PROBLEMA -->
+        <div class="block problema" id="b-problema">
+            <h3>1. Problema 🔍</h3>
+            <div class="block-desc">3 principales problemas y alternativas existentes.</div>
+            <div class="notes-container" id="notes-problema"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('problema', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('problema')">+</button>
+        </div>
+
+        <!-- 2. SOLUCIÓN -->
+        <div class="block solucion" id="b-solucion">
+            <h3>4. Solución 💡</h3>
+            <div class="block-desc">3 características clave de tu propuesta.</div>
+            <div class="notes-container" id="notes-solucion"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('solucion', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('solucion')">+</button>
+        </div>
+
+        <!-- 3. PROPUESTA DE VALOR -->
+        <div class="block propuesta" id="b-propuesta">
+            <h3>3. Propuesta de Valor Única 💎</h3>
+            <div class="block-desc">Frase clara que te diferencia del resto.</div>
+            <div class="notes-container" id="notes-propuesta"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('propuesta', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('propuesta')">+</button>
+        </div>
+
+        <!-- 4. VENTAJA ESPECIAL -->
+        <div class="block ventaja" id="b-ventaja">
+            <h3>9. Ventaja Especial 🚀</h3>
+            <div class="block-desc">Lo que no se puede copiar o comprar fácilmente.</div>
+            <div class="notes-container" id="notes-ventaja"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('ventaja', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('ventaja')">+</button>
+        </div>
+
+        <!-- 5. SEGMENTO DE CLIENTES -->
+        <div class="block segmento" id="b-segmento">
+            <h3>2. Segmento de Clientes 👥</h3>
+            <div class="block-desc">Público objetivo y Early Adopters.</div>
+            <div class="notes-container" id="notes-segmento"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('segmento', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('segmento')">+</button>
+        </div>
+
+        <!-- 6. METRICAS CLAVE -->
+        <div class="block metricas" id="b-metricas">
+            <h3>8. Métricas Clave 📊</h3>
+            <div class="block-desc">Actividades clave a medir en el negocio.</div>
+            <div class="notes-container" id="notes-metricas"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('metricas', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('metricas')">+</button>
+        </div>
+
+        <!-- 7. CANALES -->
+        <div class="block canales" id="b-canales">
+            <h3>5. Canales 🚚</h3>
+            <div class="block-desc">Ruta de acceso a los clientes (físico/virtual).</div>
+            <div class="notes-container" id="notes-canales"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('canales', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('canales')">+</button>
+        </div>
+
+        <!-- 8. ESTRUCTURA DE COSTOS -->
+        <div class="block costos" id="b-costos">
+            <h3>6. Estructura de Costos 📉</h3>
+            <div class="block-desc">Costos fijos, variables y punto de equilibrio.</div>
+            <div class="notes-container" id="notes-costos"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('costos', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('costos')">+</button>
+        </div>
+
+        <!-- 9. FLUJO DE INGRESOS -->
+        <div class="block ingresos" id="b-ingresos">
+            <h3>7. Flujo de Ingresos 💰</h3>
+            <div class="block-desc">Estrategias y fuentes para generar ganancias.</div>
+            <div class="notes-container" id="notes-ingresos"></div>
+            <div class="eval-block">
+                <span>Logro:</span>
+                <select class="eval-select" onchange="evalBlock('ingresos', this.value)">
+                    <option value="0">--</option>
+                    <option value="1">C (Inicio)</option>
+                    <option value="2">B (Proceso)</option>
+                    <option value="3">A (Logrado)</option>
+                    <option value="4">AD (Destacado)</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="addNote('ingresos')">+</button>
+        </div>
+
+    </div>
+
+    <!-- PANEL DE EVALUACIÓN GENERAL DEL PROYECTO -->
+    <div class="evaluation-panel">
+        <h2>Panel de Evaluación General del Proyecto (Crea y Emprende)</h2>
+        <div class="eval-grid">
+            <div class="eval-group">
+                <label for="proj-name">Nombre del Proyecto / Equipo:</label>
+                <input type="text" id="proj-name" placeholder="Ej. Innovación Textil de Alpaquitas o Bio-Invernaderos">
+                
+                <label for="retro">Retroalimentación / Recomendaciones del Profesor:</label>
+                <textarea id="retro" rows="5" placeholder="Escribe aquí los aspectos a mejorar del proyecto de emprendimiento..."></textarea>
+            </div>
+
+            <div class="score-box">
+                <div class="score-title">NIVEL DE LOGRO GENERAL</div>
+                <div class="score-value" id="final-score">-</div>
+                <button class="btn-calc" onclick="calculateFinalScore()">Calcular Promedio</button>
+            </div>
+
+            <div class="eval-group">
+                <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #475569;">
+                    <strong>Escala de Valoración:</strong><br>
+                    🔹 <strong>AD (Logro Destacado):</strong> Excelente coherencia en el modelo de negocio.<br>
+                    🔹 <strong>A (Logro Previsto):</strong> El bloque responde correctamente a la metodología.<br>
+                    🔹 <strong>B (En Proceso):</strong> Requiere ajustar ideas o precisar los conceptos.<br>
+                    🔹 <strong>C (En Inicio):</strong> Progreso mínimo, requiere intervención y reestructuración.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Agregar notas adhesivas
+        function addNote(blockId) {
+            const container = document.getElementById(`notes-${blockId}`);
+            const text = prompt("Escribe tu idea para este bloque:");
+            if (text && text.trim() !== "") {
+                const postIt = document.createElement('div');
+                postIt.className = 'post-it';
+                postIt.innerHTML = `<span>${text}</span><button class="delete-btn" onclick="this.parentElement.remove()">×</button>`;
+                container.appendChild(postIt);
+            }
+        }
+
+        // Cambiar dinámicamente el fondo de un bloque según la nota
+        function evalBlock(blockId, value) {
+            const block = document.getElementById(`b-${blockId}`);
+            // Resetear colores previos
+            block.style.backgroundColor = "";
+            
+            if(value === "1") block.style.backgroundColor = "var(--color-c)";
+            if(value === "2") block.style.backgroundColor = "var(--color-b)";
+            if(value === "3") block.style.backgroundColor = "var(--color-a)";
+            if(value === "4") block.style.backgroundColor = "var(--color-ad)";
+        }
+
+        // Calcular el nivel de logro global basándose en el promedio
+        function calculateFinalScore() {
+            const selectors = document.querySelectorAll('.eval-select');
+            let totalPoints = 0;
+            let countedBlocks = 0;
+
+            selectors.forEach(select => {
+                const val = parseInt(select.value);
+                if (val > 0) {
+                    totalPoints += val;
+                    countedBlocks++;
+                }
+            });
+
+            const finalDisplay = document.getElementById('final-score');
+
+            if (countedBlocks === 0) {
+                alert("Por favor, califica al menos un bloque para obtener el promedio.");
+                finalDisplay.innerText = "-";
+                finalDisplay.style.color = "";
+                return;
+            }
+
+            const average = totalPoints / countedBlocks;
+
+            if (average >= 3.5) {
+                finalDisplay.innerText = "AD";
+                finalDisplay.style.color = "#1e40af"; // Azul
+            } else if (average >= 2.5) {
+                finalDisplay.innerText = "A";
+                finalDisplay.style.color = "#166534"; // Verde
+            } else if (average >= 1.5) {
+                finalDisplay.innerText = "B";
+                finalDisplay.style.color = "#9a3412"; // Naranja
+            } else {
+                finalDisplay.innerText = "C";
+                finalDisplay.style.color = "#991b1b"; // Rojo
+            }
+        }
+    </script>
+</body>
+</html>
